@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slides - Trabalho PIM</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #08131c;
+      --bg-mid: #102433;
+      --panel: rgba(9, 18, 26, 0.88);
+      --card: rgba(255, 249, 241, 0.08);
+      --card-strong: rgba(255, 249, 241, 0.13);
+      --line: rgba(255, 249, 241, 0.12);
+      --line-strong: rgba(255, 249, 241, 0.20);
+      --text: #f7f1ea;
+      --muted: #c8c0b8;
+      --teal: #7fd3c7;
+      --gold: #f0c36d;
+      --rust: #d5875d;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.30);
+      --radius: 28px;
+      --radius-sm: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      color: var(--text);
+      font-family: "Manrope", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(240, 195, 109, 0.14), transparent 22%),
+        radial-gradient(circle at top right, rgba(127, 211, 199, 0.10), transparent 24%),
+        linear-gradient(150deg, var(--bg-deep) 0%, var(--bg-mid) 56%, #0b151d 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px);
+      background-size: 52px 52px;
+      pointer-events: none;
+      opacity: 0.32;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-family: "Fraunces", serif;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.58;
+    }
+
+    strong {
+      color: var(--text);
+    }
+
+    code,
+    pre {
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 24px 34px 82px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 18px;
+      opacity: 0;
+      transform: translateX(40px) scale(0.985);
+      transition: opacity 220ms ease, transform 220ms ease;
+      pointer-events: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .slide-shell {
+      height: 100%;
+      min-height: 0;
+      padding: 24px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(7, 14, 20, 0.74), rgba(10, 20, 28, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: grid;
+      gap: 18px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(127, 211, 199, 0.12);
+      color: var(--teal);
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hero-layout,
+    .split-layout,
+    .wide-layout,
+    .result-layout,
+    .stack-layout,
+    .dual-visual-layout {
+      display: grid;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .hero-layout {
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+
+    .split-layout,
+    .wide-layout,
+    .result-layout,
+    .dual-visual-layout {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .title-card,
+    .side-card,
+    .content-card,
+    .code-card,
+    .metric-card,
+    .visual-card,
+    .table-card,
+    .note-card {
+      min-height: 0;
+      padding: 18px;
+      border-radius: 22px;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+    }
+
+    .title-card {
+      display: grid;
+      align-content: space-between;
+      background:
+        radial-gradient(circle at 84% 16%, rgba(240, 195, 109, 0.18), transparent 24%),
+        radial-gradient(circle at 10% 88%, rgba(127, 211, 199, 0.16), transparent 28%),
+        linear-gradient(160deg, rgba(255, 249, 241, 0.07), rgba(255, 249, 241, 0.03));
+    }
+
+    .main-title {
+      margin-top: 16px;
+      font-size: clamp(2.5rem, 4.6vw, 4.35rem);
+      max-width: 11ch;
+    }
+
+    .lead {
+      margin-top: 14px;
+      max-width: 62ch;
+      font-size: 0.98rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.95rem, 3vw, 3rem);
+      margin-bottom: 10px;
+      max-width: 17ch;
+    }
+
+    .section-lead {
+      max-width: 60ch;
+      font-size: 1rem;
+    }
+
+    .chip-row,
+    .meta-row,
+    .scope-row,
+    .result-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .chip,
+    .meta-pill,
+    .scope-pill,
+    .result-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: var(--card-strong);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .bullet-list,
+    .number-list,
+    .takeaway-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .bullet-list li,
+    .number-list li,
+    .takeaway-list li {
+      position: relative;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.56;
+    }
+
+    .bullet-list li::before,
+    .number-list li::before,
+    .takeaway-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.72em;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      transform: translateY(-50%);
+      background: var(--rust);
+    }
+
+    .mini-grid,
+    .metric-grid,
+    .code-grid,
+    .dual-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .mini-grid,
+    .code-grid,
+    .dual-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .metric-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .metric-value {
+      display: block;
+      font-size: 2rem;
+      line-height: 1;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .metric-value.teal {
+      color: var(--teal);
+    }
+
+    .metric-value.rust {
+      color: var(--rust);
+    }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .timeline-step {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--card-strong);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .step-index {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, rgba(127, 211, 199, 0.20), rgba(127, 211, 199, 0.08));
+      color: var(--teal);
+      font-weight: 900;
+    }
+
+    .equation-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 14px;
+    }
+
+    .equation-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--card-strong);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .equation-card h3,
+    .code-card h3,
+    .metric-card h3,
+    .visual-card h3,
+    .table-card h3,
+    .note-card h3,
+    .content-card h3,
+    .side-card h3 {
+      margin-bottom: 10px;
+      font-size: 1.08rem;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.26);
+      color: #f4c977;
+      font-size: 0.84rem;
+      line-height: 1.42;
+      overflow: hidden;
+      white-space: pre-wrap;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .note-card {
+      background: rgba(127, 211, 199, 0.08);
+      border-color: rgba(127, 211, 199, 0.14);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 8px 9px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--teal);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .visual-frame {
+      margin-top: 10px;
+      height: clamp(250px, 39vh, 390px);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.94);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .visual-frame.medium {
+      height: clamp(220px, 33vh, 310px);
+    }
+
+    .visual-frame.small {
+      height: clamp(180px, 26vh, 240px);
+    }
+
+    .visual-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .visual-fill {
+      width: 100%;
+      height: 100%;
+      background-image: var(--plot);
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+    }
+
+    .visual-priority .result-layout {
+      grid-template-columns: 1.16fr 0.84fr;
+    }
+
+    .visual-priority .section-title,
+    .dual-visual-priority .section-title {
+      font-size: clamp(1.7rem, 2.65vw, 2.45rem);
+      max-width: 20ch;
+    }
+
+    .visual-priority .visual-frame {
+      height: clamp(320px, 48vh, 470px);
+    }
+
+    .visual-priority .caption {
+      font-size: 0.84rem;
+    }
+
+    .dual-visual-priority .dual-visual-layout {
+      grid-template-columns: 0.86fr 1.14fr;
+    }
+
+    .dual-visual-priority .visual-frame.small {
+      height: clamp(215px, 30vh, 280px);
+    }
+
+    .caption {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+
+    .result-summary {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .result-line {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--card-strong);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .result-line strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .controls {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px 18px;
+      background: linear-gradient(180deg, rgba(6, 12, 18, 0), rgba(6, 12, 18, 0.92));
+      z-index: 20;
+    }
+
+    .progress-shell {
+      flex: 1 1 auto;
+      display: grid;
+      gap: 8px;
+    }
+
+    .counter {
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--teal), var(--gold));
+      transition: width 220ms ease;
+    }
+
+    .control-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .control-buttons button {
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+      transition: 180ms ease;
+    }
+
+    .control-buttons button:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .diagnostics {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 30;
+      max-width: 360px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(8, 19, 28, 0.92);
+      border: 1px solid rgba(127, 211, 199, 0.18);
+      color: var(--teal);
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.72rem;
+      line-height: 1.35;
+      white-space: pre-wrap;
+      display: none;
+      pointer-events: none;
+    }
+
+    .diagnostics.visible {
+      display: block;
+    }
+
+    @media (max-width: 1280px) {
+      .slide {
+        padding: 20px 24px 76px;
+      }
+
+      .slide-shell {
+        padding: 18px;
+      }
+
+      .hero-layout,
+      .split-layout,
+      .wide-layout,
+      .result-layout,
+      .dual-visual-layout,
+      .equation-grid,
+      .mini-grid,
+      .metric-grid,
+      .code-grid,
+      .dual-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .visual-frame,
+      .visual-frame.medium {
+        height: clamp(210px, 28vh, 260px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck">
+    <section class="slide active" id="slide-1">
+      <div class="slide-top">
+        <div class="tag-row">
+          <span class="tag">Slide 1</span>
+          <span class="tag">Parte 1 · contexto e recorte</span>
+          <span class="tag">Arquitetura de Computadores</span>
+        </div>
+      </div>
+      <div class="slide-shell">
+        <div class="hero-layout">
+          <article class="title-card">
+            <div>
+              <span class="eyebrow">Processing-in-Memory</span>
+              <h1 class="main-title">Análise e estudo de caso sobre PIM na Arquitetura de Computadores.</h1>
+              <p class="lead">
+                O trabalho investiga como aproximar a computação da DRAM pode reduzir tráfego entre memória e CPU, usando
+                um simulador analítico em C++17 para comparar a arquitetura tradicional CPU + RAM com configurações PIM.
+              </p>
+              <div class="chip-row">
+                <span class="chip">Memory wall</span>
+                <span class="chip">DRAM</span>
+                <span class="chip">C++17</span>
+                <span class="chip">Google Colab</span>
+              </div>
+            </div>
+          </article>
+
+          <aside class="side-card">
+            <h3>Organização da exposição</h3>
+            <div class="timeline">
+              <div class="timeline-step">
+                <div class="step-index">1</div>
+                <div>
+                  <strong>Parte 1</strong>
+                  <p>Problema, ideia do PIM, recorte escolhido e metodologia.</p>
+                </div>
+              </div>
+              <div class="timeline-step">
+                <div class="step-index">2</div>
+                <div>
+                  <strong>Parte 2</strong>
+                  <p>Modelo analítico, código em C++, parâmetros, cenário difícil e interpretação dos resultados.</p>
+                </div>
+              </div>
+            </div>
+            <div class="result-chip-row">
+              <span class="result-pill">432 comparações</span>
+              <span class="result-pill">72 cenários</span>
+              <span class="result-pill">6 tamanhos de N</span>
+            </div>
+            <div class="note-card" style="margin-top: 14px;">
+              <h3>Fio condutor</h3>
+              <p>Primeiro contextualizamos o problema. Depois entramos no simulador, no código e nos resultados mais fortes da grade de testes.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-2">
+      <div class="slide-top">
+        <div class="tag-row">
+          <span class="tag">Slide 2</span>
+          <span class="tag">Problema arquitetural</span>
+        </div>
+      </div>
+      <div class="slide-shell">
+        <div class="split-layout">
+          <article class="content-card">
+            <h2 class="section-title">O gargalo não está só na CPU, está no caminho até a memória.</h2>
+            <p class="section-lead">
+              Em aplicações intensivas em dados, a CPU pode ficar esperando leituras e escritas na DRAM. Esse descompasso
+              entre computação e acesso à memória é o que torna a <em>memory wall</em> relevante até hoje.
+            </p>
+            <ul class="bullet-list" style="margin-top: 14px;">
+              <li><strong>Leitura de entrada:</strong> dados precisam sair da memória principal e chegar à CPU.</li>
+              <li><strong>Cálculo:</strong> a soma é barata, mas depende de a CPU já estar abastecida com os dados.</li>
+              <li><strong>Escrita de saída:</strong> o resultado ainda precisa voltar para a DRAM.</li>
+              <li><strong>Consequência:</strong> tempo e energia passam a ser fortemente influenciados pelo tráfego de dados.</li>
+            </ul>
+          </article>
+
+          <article class="code-card">
+            <h3>Leitura técnica do fluxo tradicional</h3>
+            <pre>Para cada elemento da soma vetorial:
+
+read(A[i])
+read(B[i])
+add(A[i], B[i])
+write(C[i])
+
+No modelo usado no trabalho:
+- 3 transferências externas por elemento
+- 1 soma na CPU por elemento</pre>
+            <div class="note-card" style="margin-top: 14px;">
+              <h3>Pergunta que guiou o estudo</h3>
+              <p>
+                Se a principal despesa do sistema estiver na movimentação de dados, vale mais a pena continuar reforçando
+                a CPU ou aproximar a computação da própria memória?
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-3">
+      <div class="slide-top">
+        <div class="tag-row">
+          <span class="tag">Slide 3</span>
+          <span class="tag">Conceito e recorte</span>
+        </div>
+      </div>
+      <div class="slide-shell">
+        <div class="wide-layout">
+          <article class="content-card">
+            <h2 class="section-title">PIM desloca parte da computação para o lado da memória.</h2>
+            <p class="section-lead">
+              O objetivo do PIM não é substituir toda a CPU, mas reduzir a dependência do tráfego externo em cargas nas
+              quais o custo dominante é mover dados entre memória e processador.
+            </p>
+            <div class="dual-grid" style="margin-top: 14px;">
+              <div class="note-card">
+                <h3>Modelo tradicional</h3>
+                <p>Os dados viajam até a CPU para serem processados e depois retornam à memória principal.</p>
+              </div>
+              <div class="note-card">
+                <h3>Modelo com PIM</h3>
+                <p>Parte da operação acontece ao lado da DRAM, reduzindo leituras e escritas externas durante o cálculo.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="content-card">
+            <h3>Recorte do trabalho</h3>
+            <ul class="bullet-list">
+              <li><strong>Foco:</strong> PIM aplicado à DRAM, inspirado conceitualmente em UPMEM e HBM-PIM.</li>
+              <li><strong>Carga escolhida:</strong> soma vetorial, por ser simples, didática e intensiva em memória.</li>
+              <li><strong>Escopo da parte prática:</strong> simulador analítico, não uma reprodução física de hardware comercial.</li>
+              <li><strong>Pergunta central:</strong> o PIM ainda mantém vantagem quando a arquitetura tradicional recebe mais núcleos e mais barramento?</li>
+            </ul>
+            <div class="scope-row">
+              <span class="scope-pill">CPU + RAM</span>
+              <span class="scope-pill">PIM1 / PIM2 / PIM4</span>
+              <span class="scope-pill">DRAM</span>
+              <span class="scope-pill">Soma vetorial</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-4">
+      <div class="slide-top">
+        <div class="tag-row">
+          <span class="tag">Slide 4</span>
+          <span class="tag">Metodologia</span>
+        </div>
+      </div>
+      <div class="slide-shell">
+        <div class="split-layout">
+          <article class="content-card">
+            <h2 class="section-title">Metodologia em três frentes complementares.</h2>
+            <div class="timeline">
+              <div class="timeline-step">
+                <div class="step-index">01</div>
+                <div>
+                  <strong>Revisão bibliográfica</strong>
+                  <p>Memory wall, limitações do modelo de von Neumann e referências contemporâneas de PIM.</p>
+                </div>
+              </div>
+              <div class="timeline-step">
+                <div class="step-index">02</div>
+                <div>
+                  <strong>Análise arquitetural</strong>
+                  <p>Comparação entre o fluxo CPU + RAM e o fluxo com processamento deslocado para o lado da memória.</p>
+                </div>
+              </div>
+              <div class="timeline-step">
+                <div class="step-index">03</div>
+                <div>
+                  <strong>Parte prática</strong>
+                  <p>Simulador em C++17 executado no Google Colab, com geração de CSVs e gráficos para análise.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="table-card">
+            <h3>Matriz experimental</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Dimensão</th>
+                  <th>Valores testados</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Tamanho do vetor</td>
+                  <td>10³, 10⁴, 10⁵, 10⁶, 10⁷, 10⁸</td>
+                </tr>
+                <tr>
+                  <td>CPU cores</td>
+                  <td>1, 2, 4, 8, 16, 32</td>
+                </tr>
+                <tr>
+                  <td>Paralelismo do barramento</td>
+                  <td>1, 2, 4, 8</td>
+                </tr>
+                <tr>
+                  <td>Unidades PIM</td>
+                  <td>1, 2, 4</td>
+                </tr>
+                <tr>
+                  <td>Métricas</td>
+                  <td>Latência, bytes transferidos, speedup e redução de energia</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="note-card" style="margin-top: 14px;">
+              <h3>Handoff para a parte 2</h3>
+              <p>
+                A partir daqui a apresentação entra na construção técnica do simulador: fórmulas implementadas, código,
+                parametrização e resultados da grade completa de testes.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-5">
+      <div class="slide-top">
+        <div class="tag-row">
+          <span class="tag">Slide 5</span>
+          <span class="tag">Parte 2 · modelo analítico</span>
+          <span class="tag">Construção técnica</span>
+        </div>
+      </div>
+      <div class="slide-shell">
+        <div class="stack-layout">
+          <div>
+            <h2 class="section-title">As fórmulas do simulador vêm diretamente da separação entre transferência e computação.</h2>
+            <p class="section-lead">
+              O código distingue o custo do lado tradicional e o custo do lado PIM. Mais núcleos ajudam a computação da
+              CPU, mais barramento ajuda a transferência, e mais unidades PIM ajudam o próprio lado PIM.
+            </p>
+          </div>
+
+          <div class="equation-grid">
+            <article class="equation-card">
+              <h3>CPU + RAM</h3>
+              <pre>transfers_per_element = 3
+
+transfer_time_ns =
+  N * 3 * bus_transfer_latency_ns
+  / bus_parallel_transfers
+
+cpu_compute_time_ns =
+  N * cpu_add_latency_ns / cpu_cores
+
+total_time_ns =
+  transfer_time_ns
+  + cpu_compute_time_ns
+  + cpu_parallel_overhead_ns</pre>
+            </article>
+
+            <article class="equation-card">
+              <h3>PIM</h3>
+              <pre>pim_compute_time_ns =
+  N * pim_add_latency_ns / pim_units
+
+total_time_ns =
+  pim_command_overhead_ns
+  + pim_compute_time_ns
+
+transferred_bytes = 0
+  (no modelo simplificado)</pre>
+            </article>
+          </div>
+
+          <div class="mini-grid">
+            <div class="note-card">
+              <h3>Hipótese importante</h3>
+              <p>No modelo PIM, a soma ocorre ao lado da memória, então o tráfego externo durante o cálculo é tratado como zero.</p>
+            </div>
+            <div class="note-card">
+              <h3>Leitura correta</h3>
+              <p>O simulador não afirma que qualquer PIM sempre vence; ele mede em quais condições a redução de tráfego continua vantajosa.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-6">
+      <div class="slide-top">
+        <div class="tag-row">
+          <span class="tag">Slide 6</span>
+          <span class="tag">Código em C++17</span>
+        </div>
+      </div>
+      <div class="slide-shell">
+        <div class="split-layout">
+          <article class="code-card">
+            <h2 class="section-title">Estruturas principais do simulador.</h2>
+            <pre>struct ScenarioConfig {
+  std::string scenario_name;
+  std::size_t cpu_cores = 1;
+  std::size_t bus_parallel_transfers = 1;
+  std::size_t pim_units = 1;
+
+  double bus_transfer_latency_ns = 5.0;
+  double cpu_add_latency_ns = 0.5;
+  double pim_add_latency_ns = 2.0;
+
+  double bus_transfer_energy_pj = 20.0;
+  double cpu_add_energy_pj = 1.0;
+  double pim_add_energy_pj = 3.0;
+};</pre>
+            <div class="caption">
+              Trecho baseado em <code>include/config.hpp</code>, onde cada cenário descreve uma configuração de hardware.
+            </div>
+          </article>
+
+          <article class="code-card">
+            <h3>Fluxo do programa principal</h3>
+            <pre>pim::SimulationConfig config = pim::defaultConfig();
+
+const auto results = pim::runComparison(config);
+const auto summaries = pim::summarizeScenarios(results);
+
+pim::printConfigSummary(config, std::cout);
+pim::printScenarioSummary(summaries, std::cout);
+
+pim::writeCsv(results, "resultados_pim.csv");
+pim::writeScenarioSummaryCsv(
+  summaries,
+  "resumo_cenarios_pim.csv"
+);</pre>
+            <div class="caption">
+              Trecho baseado em <code>src/main.cpp</code>. O programa gera um CSV detalhado e outro CSV resumindo quando o PIM vence.
+            </div>
+          </article>
+        </div>
+
+        <div class="code-grid">
+          <div class="note-card">
+            <h3>Arquivos do projeto</h3>
+            <p><strong>config.hpp</strong> guarda parâmetros e cenários, <strong>simulator.hpp</strong> define estruturas, <strong>simulator.cpp</strong> implementa as fórmulas e <strong>main.cpp</strong> executa os testes.</p>
+          </div>
+          <div class="note-card">
+            <h3>Saída do simulador</h3>
+            <p>O programa escreve resultados completos por <code>N</code> e também um resumo por cenário, facilitando a construção de gráficos e tabelas do artigo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-7">
+      <div class="slide-top">
+        <div class="tag-row">
+          <span class="tag">Slide 7</span>
+          <span class="tag">Parâmetros e geração de cenários</span>
+        </div>
+      </div>
+      <div class="slide-shell">
+        <div class="split-layout">
+          <article class="table-card">
+            <h2 class="section-title">Parâmetros centrais realmente usados.</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Parâmetro</th>
+                  <th>Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Latência de transferência no barramento</td>
+                  <td>5 ns</td>
+                </tr>
+                <tr>
+                  <td>Latência da soma na CPU</td>
+                  <td>0,5 ns</td>
+                </tr>
+                <tr>
+                  <td>Latência da soma em PIM</td>
+                  <td>2 ns</td>
+                </tr>
+                <tr>
+                  <td>Energia por transferência</td>
+                  <td>20 pJ</td>
+                </tr>
+                <tr>
+                  <td>Energia da soma na CPU</td>
+                  <td>1 pJ</td>
+                </tr>
+                <tr>
+                  <td>Energia da soma em PIM</td>
+                  <td>3 pJ</td>
+                </tr>
+                <tr>
+                  <td>Overhead PIM</td>
+                  <td>500 ns e 100 pJ</td>
+                </tr>
+                <tr>
+                  <td>Overhead paralelo da CPU</td>
+                  <td>120 ns e 30 pJ por núcleo extra</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <article class="code-card">
+            <h3>Como a grade é gerada</h3>
+            <pre>cpu_core_options = {1, 2, 4, 8, 16, 32}
+bus_parallel_options = {1, 2, 4, 8}
+pim_unit_options = {1, 2, 4}
+
+for (bus_parallel)
+  for (cpu_cores)
+    for (pim_units)
+      config.scenarios.push_back(...)</pre>
+            <div class="result-summary">
+              <div class="result-line">
+                <strong>72 cenários</strong>
+                <p>4 opções de barramento × 6 opções de CPU × 3 opções de PIM.</p>
+              </div>
+              <div class="result-line">
+                <strong>432 comparações totais</strong>
+                <p>72 cenários × 6 tamanhos de entrada entre 10³ e 10⁸.</p>
+              </div>
+              <div class="result-line">
+                <strong>Dois arquivos finais</strong>
+                <p><code>resultados_pim.csv</code> com detalhe completo e <code>resumo_cenarios_pim.csv</code> com visão agregada.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide visual-priority" id="slide-8">
+      <div class="slide-top">
+        <div class="tag-row">
+          <span class="tag">Slide 8</span>
+          <span class="tag">Resultados · cenário-base</span>
+        </div>
+      </div>
+      <div class="slide-shell">
+        <div class="result-layout">
+          <article class="visual-card">
+            <h2 class="section-title">No cenário-base, o custo de CPU + RAM cresce mais rápido.</h2>
+            <div class="visual-frame">
+              <div class="visual-fill" style="--plot: url('assets/tempo_base.png');" role="img" aria-label="Gráfico de tempo total no cenário-base"></div>
+            </div>
+            <p class="caption">
+              Figura do artigo comparando CPU + RAM com PIM1, PIM2 e PIM4 no cenário-base ao longo de vários tamanhos de entrada.
+            </p>
+          </article>
+
+          <article class="content-card">
+            <h3>Números centrais dessa leitura</h3>
+            <div class="metric-grid" style="margin-top: 12px;">
+              <div class="metric-card">
+                <span class="metric-value">7,75x</span>
+                <h3>Speedup máximo</h3>
+                <p>No cenário mais favorável ao <code>PIM1</code> em <code>N = 10⁸</code>.</p>
+              </div>
+              <div class="metric-card">
+                <span class="metric-value teal">1,94x</span>
+                <h3>Ganho ainda forte</h3>
+                <p>Exemplo representativo: <code>CPU4_Bus4_PIM1</code>.</p>
+              </div>
+              <div class="metric-card">
+                <span class="metric-value rust">95%</span>
+                <h3>Energia</h3>
+                <p>Redução relativa alta, mas tratada como evidência secundária.</p>
+              </div>
+              <div class="metric-card">
+                <span class="metric-value teal">0 MiB</span>
+                <h3>Tráfego PIM</h3>
+                <p>No modelo simplificado, o cálculo PIM não gera transferência externa durante a soma.</p>
+              </div>
+            </div>
+            <div class="note-card" style="margin-top: 14px;">
+              <h3>Leitura técnica</h3>
+              <p>
+                A curva da arquitetura tradicional sobe mais rápido porque cada elemento acumula três transferências
+                externas. No PIM, o custo dominante vira a soma local na memória e o overhead de despacho.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide visual-priority" id="slide-9">
+      <div class="slide-top">
+        <div class="tag-row">
+          <span class="tag">Slide 9</span>
+          <span class="tag">Resultados · visão global</span>
+        </div>
+      </div>
+      <div class="slide-shell">
+        <div class="result-layout">
+          <article class="visual-card">
+            <h2 class="section-title">O heatmap mostra onde o PIM1 continua dominante.</h2>
+            <div class="visual-frame">
+              <div class="visual-fill" style="--plot: url('assets/heatmap_speedup.png');" role="img" aria-label="Heatmap do speedup do PIM1 no maior tamanho de entrada"></div>
+            </div>
+            <p class="caption">
+              Heatmap do speedup do <code>PIM1</code> no maior tamanho de entrada. O grupo realmente crítico aparece quando o barramento chega a 8.
+            </p>
+          </article>
+
+          <article class="table-card">
+            <h3>Cenários representativos em <code>N = 10⁸</code></h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Cenário</th>
+                  <th>Vitórias</th>
+                  <th>Speedup</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>CPU1_Bus1_PIM1</td>
+                  <td>6/6</td>
+                  <td>7,75</td>
+                </tr>
+                <tr>
+                  <td>CPU4_Bus4_PIM1</td>
+                  <td>6/6</td>
+                  <td>1,94</td>
+                </tr>
+                <tr>
+                  <td>CPU4_Bus8_PIM1</td>
+                  <td>0/6</td>
+                  <td>1,00</td>
+                </tr>
+                <tr>
+                  <td>CPU8_Bus8_PIM1</td>
+                  <td>1/6</td>
+                  <td>0,97</td>
+                </tr>
+                <tr>
+                  <td>CPU8_Bus8_PIM2</td>
+                  <td>6/6</td>
+                  <td>1,94</td>
+                </tr>
+                <tr>
+                  <td>CPU8_Bus8_PIM4</td>
+                  <td>6/6</td>
+                  <td>3,88</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="note-card" style="margin-top: 14px;">
+              <h3>Conclusão desta tabela</h3>
+              <p>
+                O PIM é fortíssimo quando o gargalo dominante continua sendo memória, mas o <code>PIM1</code> deixa de ser
+                absoluto quando o barramento tradicional fica muito forte.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide visual-priority" id="slide-10">
+      <div class="slide-top">
+        <div class="tag-row">
+          <span class="tag">Slide 10</span>
+          <span class="tag">Resultados · efeito dos núcleos</span>
+        </div>
+      </div>
+      <div class="slide-shell">
+        <div class="result-layout">
+          <article class="visual-card">
+            <h2 class="section-title">Mais núcleos reduzem a margem do PIM, mas não apagam o gargalo.</h2>
+            <div class="visual-frame">
+              <div class="visual-fill" style="--plot: url('assets/speedup_vs_cores.png');" role="img" aria-label="Gráfico do efeito do número de núcleos no speedup do PIM1"></div>
+            </div>
+            <p class="caption">
+              Figura do artigo mostrando o speedup do <code>PIM1</code> no maior <code>N</code>, variando o número de núcleos da CPU e o paralelismo do barramento.
+            </p>
+          </article>
+
+          <article class="content-card">
+            <h3>Leitura técnica do gráfico</h3>
+            <ul class="bullet-list">
+              <li>O aumento de núcleos ajuda a parte de computação da CPU, mas não remove sozinho o custo do tráfego de dados.</li>
+              <li>Nos barramentos 1, 2 e 4, o <code>PIM1</code> continua acima de 1 mesmo quando a CPU recebe muitos núcleos.</li>
+              <li>O barramento 8 é o ponto de inflexão: nele a arquitetura tradicional passa a pressionar ou neutralizar a vantagem do <code>PIM1</code>.</li>
+              <li>O resultado reforça que memória e processamento precisam ser analisados em conjunto, e não como componentes isolados.</li>
+            </ul>
+            <div class="note-card" style="margin-top: 14px;">
+              <h3>Mensagem importante</h3>
+              <p>
+                Fortalecer a CPU melhora o sistema, mas o problema continua visível quando a memória não acompanha na
+                mesma proporção. É exatamente aí que o PIM mantém relevância.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide dual-visual-priority" id="slide-11">
+      <div class="slide-top">
+        <div class="tag-row">
+          <span class="tag">Slide 11</span>
+          <span class="tag">Resultados · cenário difícil</span>
+        </div>
+      </div>
+      <div class="slide-shell">
+        <div class="dual-visual-layout">
+          <article class="content-card">
+            <h2 class="section-title">O cenário difícil aparece quando a arquitetura tradicional recebe barramento 8.</h2>
+            <ul class="bullet-list">
+              <li><strong>CPU4_Bus8_PIM1:</strong> região de empate, com speedup de aproximadamente <code>1,00</code>.</li>
+              <li><strong>CPU8_Bus8_PIM1:</strong> a CPU tradicional passa à frente, com speedup de aproximadamente <code>0,97</code>.</li>
+              <li><strong>CPU8_Bus8_PIM2:</strong> o aumento do paralelismo do PIM já devolve o ganho para cerca de <code>1,94x</code>.</li>
+              <li><strong>CPU8_Bus8_PIM4:</strong> o ganho sobe novamente para aproximadamente <code>3,88x</code>.</li>
+            </ul>
+            <div class="note-card" style="margin-top: 14px;">
+              <h3>Interpretação crítica</h3>
+              <p>
+                O trabalho não termina em “PIM sempre vence”. A leitura correta é que o benefício do PIM depende do
+                contexto arquitetural e do paralelismo interno disponível no próprio subsistema de memória.
+              </p>
+            </div>
+          </article>
+
+          <article class="visual-card">
+            <h3>Fronteira do barramento 8</h3>
+            <div class="visual-frame small">
+              <div class="visual-fill" style="--plot: url('assets/frontier_bus8.png');" role="img" aria-label="Fronteira de competitividade do PIM1 no barramento 8"></div>
+            </div>
+            <h3 style="margin-top: 12px;">Recuperação com PIM2 e PIM4</h3>
+            <div class="visual-frame small">
+              <div class="visual-fill" style="--plot: url('assets/impact_pim_units_bus8.png');" role="img" aria-label="Impacto do aumento das unidades PIM no barramento 8"></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="slide-12">
+      <div class="slide-top">
+        <div class="tag-row">
+          <span class="tag">Slide 12</span>
+          <span class="tag">Conclusão técnica</span>
+        </div>
+      </div>
+      <div class="slide-shell">
+        <div class="split-layout">
+          <article class="content-card">
+            <h2 class="section-title">O que o estudo demonstrou.</h2>
+            <ul class="takeaway-list">
+              <li><strong>O PIM é relevante</strong> porque ataca diretamente o custo de movimentar dados entre CPU e memória.</li>
+              <li><strong>O ganho é amplo</strong> quando a memória continua sendo o gargalo dominante do sistema.</li>
+              <li><strong>O ganho não é absoluto</strong>: o <code>PIM1</code> empata ou perde em alguns cenários com barramento 8.</li>
+              <li><strong>O paralelismo interno do PIM importa</strong>: <code>PIM2</code> e <code>PIM4</code> recuperam vantagem em cenários difíceis.</li>
+              <li><strong>O modelo energético é secundário</strong>: a energia permaneceu alta a favor do PIM, mas com sensibilidade menor entre cenários.</li>
+            </ul>
+          </article>
+
+          <article class="content-card">
+            <h3>Fechamento para a banca</h3>
+            <p>
+              O trabalho alcança o objetivo proposto pela disciplina ao unir fundamentação teórica, análise arquitetural e
+              uma demonstração prática mensurável. A principal contribuição não é apenas mostrar que o PIM pode ser
+              vantajoso, mas também mostrar <strong>em quais condições</strong> essa vantagem se mantém ou diminui.
+            </p>
+            <div class="result-summary" style="margin-top: 14px;">
+              <div class="result-line">
+                <strong>Parte conceitual</strong>
+                <p>Memory wall, von Neumann, UPMEM e HBM-PIM como base de contexto.</p>
+              </div>
+              <div class="result-line">
+                <strong>Parte técnica</strong>
+                <p>Simulador em C++17 com 72 cenários, 432 comparações e exportação de resultados para análise.</p>
+              </div>
+              <div class="result-line">
+                <strong>Mensagem final</strong>
+                <p>Reduzir movimentação de dados é uma estratégia forte, mas a vantagem do PIM depende do contexto arquitetural.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <div class="progress-shell">
+      <div class="counter" id="counter">1 / 12</div>
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+    <div class="control-buttons">
+      <button type="button" id="prevButton">Anterior</button>
+      <button type="button" id="nextButton">Próximo</button>
+    </div>
+  </footer>
+
+  <div class="diagnostics" id="diagnostics"></div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const counter = document.getElementById("counter");
+    const progressBar = document.getElementById("progressBar");
+    const prevButton = document.getElementById("prevButton");
+    const nextButton = document.getElementById("nextButton");
+    const diagnostics = document.getElementById("diagnostics");
+    const debugMode = new URLSearchParams(window.location.search).get("debug") === "1";
+
+    let currentIndex = 0;
+
+    function diagnosticsText(activeSlide) {
+      const targets = activeSlide.querySelectorAll(
+        ".slide-shell, .visual-card, .content-card, .code-card, .table-card, .note-card, .metric-card, .title-card, .side-card, .visual-frame"
+      );
+
+      const offenders = [];
+
+      targets.forEach((element) => {
+        const diff = element.scrollHeight - element.clientHeight;
+        if (diff > 2) {
+          offenders.push(`${element.className} -> +${diff}px`);
+        }
+      });
+
+      const shell = activeSlide.querySelector(".slide-shell");
+      const shellDiff = shell.scrollHeight - shell.clientHeight;
+      const title = activeSlide.querySelector("h1, h2")?.textContent?.trim() ?? "sem titulo";
+
+      if (!offenders.length) {
+        return `OK | ${title}\nshell overflow: ${shellDiff}px`;
+      }
+
+      return `OVERFLOW | ${title}\nshell overflow: ${shellDiff}px\n${offenders.join("\n")}`;
+    }
+
+    function updateDiagnostics(activeSlide) {
+      if (!debugMode) return;
+      diagnostics.classList.add("visible");
+      diagnostics.textContent = diagnosticsText(activeSlide);
+    }
+
+    function hashIndex() {
+      const hash = window.location.hash.replace("#", "");
+      if (!hash) return null;
+      const index = slides.findIndex((slide) => slide.id === hash);
+      return index >= 0 ? index : null;
+    }
+
+    function updateSlides(nextIndex) {
+      currentIndex = Math.max(0, Math.min(nextIndex, slides.length - 1));
+
+      slides.forEach((slide, index) => {
+        slide.classList.toggle("active", index === currentIndex);
+      });
+
+      const activeSlide = slides[currentIndex];
+
+      counter.textContent = `${currentIndex + 1} / ${slides.length}`;
+      progressBar.style.width = `${((currentIndex + 1) / slides.length) * 100}%`;
+      history.replaceState(null, "", `#${activeSlide.id}`);
+      updateDiagnostics(activeSlide);
+    }
+
+    function goNext() {
+      updateSlides(currentIndex + 1);
+    }
+
+    function goPrev() {
+      updateSlides(currentIndex - 1);
+    }
+
+    prevButton.addEventListener("click", goPrev);
+    nextButton.addEventListener("click", goNext);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+        event.preventDefault();
+        goNext();
+      }
+
+      if (event.key === "ArrowLeft" || event.key === "PageUp") {
+        event.preventDefault();
+        goPrev();
+      }
+
+      if (event.key === "Home") {
+        event.preventDefault();
+        updateSlides(0);
+      }
+
+      if (event.key === "End") {
+        event.preventDefault();
+        updateSlides(slides.length - 1);
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      const index = hashIndex();
+      if (index !== null) {
+        updateSlides(index);
+      }
+    });
+
+    const initialIndex = hashIndex();
+    updateSlides(initialIndex ?? 0);
+  </script>
+</body>
+</html>

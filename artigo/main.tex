@@ -1,0 +1,198 @@
+\documentclass{IEEE_model}
+
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{tabularx}
+\usepackage{url}
+
+\begin{document}
+
+\title{Análise e Estudo de Caso sobre Processamento em Memória (PIM) na Arquitetura de Computadores}
+
+\author{}
+
+\maketitle
+
+\markboth{PROCESSAMENTO EM MEMÓRIA (PIM)}{PROCESSAMENTO EM MEMÓRIA (PIM)}
+
+\begin{resumo}
+O crescimento do desempenho dos processadores não foi acompanhado na mesma proporção pela evolução do acesso à memória principal, mantendo a movimentação de dados como um gargalo relevante em aplicações intensivas em dados. Este trabalho investiga o \textit{Processing-in-Memory} (PIM) como alternativa ao modelo tradicional de von Neumann, aproximando a computação da DRAM para reduzir tráfego, latência e custo energético. A pesquisa combina fundamentação teórica, análise arquitetural e uma demonstração prática por meio de um simulador analítico em C++17, executado no Google Colab, que compara a arquitetura tradicional CPU + RAM com configurações PIM em uma carga de soma vetorial. Os experimentos variaram quantidade de núcleos da CPU, paralelismo do barramento e número de unidades PIM. Os resultados mostram que o PIM mantém vantagem ampla quando a memória tradicional é o gargalo dominante e continua competitivo mesmo em cenários mais fortes de CPU, especialmente quando o paralelismo interno do PIM aumenta. Assim, o estudo reforça a relevância do PIM como técnica promissora para mitigar a \textit{memory wall} em arquiteturas modernas.
+\end{resumo}
+
+\section{Introdução}
+
+A diferença entre a evolução do desempenho dos processadores e o avanço relativamente mais lento da memória principal foi descrita por Wulf e McKee como \textit{memory wall}, fenômeno que mantém o acesso aos dados como um dos principais limitadores do desempenho computacional \cite{wulf1995}. Em aplicações modernas intensivas em dados, como bancos de dados, redes neurais e processamento de grafos, esse problema permanece central, pois a movimentação de informações entre CPU e DRAM impõe custos relevantes de latência e energia, por vezes comparáveis ou superiores ao custo da própria computação \cite{gomez2022}. Nesse cenário, a Arquitetura de Computadores volta a depender fortemente de soluções que conciliem desempenho e eficiência energética \cite{hennessy2019}.
+
+Entre essas soluções, destaca-se o \textit{Processing-in-Memory} (PIM), que desloca parte do processamento para dentro da memória ou para sua vizinhança imediata. Em vez de transferir grandes volumes de dados à CPU a cada operação, o PIM busca executar porções da carga de trabalho no próprio subsistema de memória, reduzindo o tráfego no barramento e explorando melhor o paralelismo interno da DRAM \cite{gomez2022,hyun2024}. A pertinência do tema é reforçada pela existência de implementações reais, como a arquitetura comercial da UPMEM e propostas industriais baseadas em HBM-PIM, exemplificadas pelo Aquabolt-XL da Samsung \cite{hyun2024,kim2021}.
+
+Este trabalho analisa o PIM como alternativa arquitetural ao modelo tradicional de von Neumann, com foco em sua capacidade de mitigar o gargalo de memória. Para isso, combina revisão bibliográfica, descrição arquitetural e um estudo prático simplificado, construído para responder a seguinte questão: ao reduzir a movimentação de dados entre memória e processador, o PIM mantém ganhos de desempenho mesmo quando a arquitetura tradicional recebe mais núcleos e mais paralelismo de memória?
+
+\section{Metodologia}
+
+O trabalho foi estruturado em três frentes complementares. A primeira consistiu em um levantamento bibliográfico sobre o gargalo de memória, a limitação do modelo de von Neumann e os princípios de funcionamento do PIM, com ênfase em referências clássicas e em implementações contemporâneas relevantes para DRAM. A segunda frente foi uma análise arquitetural comparativa entre o fluxo tradicional CPU + RAM e o fluxo com processamento no lado da memória, destacando o papel da CPU, da DRAM, do barramento e do controlador de memória.
+
+A terceira frente correspondeu à parte prática, desenvolvida por meio de um simulador analítico em C++17 com biblioteca padrão da linguagem. O código foi organizado em células de Google Colab para facilitar execução, demonstração e reprodutibilidade. A carga de trabalho escolhida foi a soma vetorial, por ser simples, didática e intensiva em acesso à memória. Para cada elemento, o modelo tradicional considera leitura dos vetores de entrada, operação de soma na CPU e escrita do resultado, enquanto o modelo PIM considera a operação executada no lado da memória.
+
+Os experimentos variaram o tamanho do vetor e também a configuração de hardware abstrata usada no modelo. Foram avaliadas CPUs com 1, 2, 4, 8, 16 e 32 núcleos, barramentos com paralelismo 1, 2, 4 e 8, e três configurações PIM: PIM1, PIM2 e PIM4. As métricas principais foram latência total estimada, volume de dados transferidos, \textit{speedup} do PIM em relação ao modelo tradicional e redução relativa de energia. A análise energética foi mantida como métrica secundária, pois o modelo atual trata esse custo de forma simplificada, com pouca sensibilidade à variação entre cenários.
+
+\begin{table}[htbp]
+\caption{Parâmetros centrais do simulador analítico}
+\label{tab:parametros}
+\centering
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}X}
+\toprule
+Parâmetro & Valor \\
+\midrule
+Latência de transferência no barramento & 5 ns \\
+Latência da soma na CPU & 0,5 ns \\
+Latência da soma em PIM & 2 ns \\
+Energia por transferência & 20 pJ \\
+Energia da soma na CPU & 1 pJ \\
+Energia da soma em PIM & 3 pJ \\
+Overhead fixo do comando PIM & 500 ns e 100 pJ \\
+Tamanhos de entrada $N$ & $10^3$ a $10^8$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Arquitetura PIM e Modelo de Comparação}
+
+No modelo tradicional, a CPU obtém operandos na memória principal, processa os dados e grava o resultado novamente na DRAM. Esse fluxo depende do barramento e do controlador de memória para realizar leituras e escritas, o que torna o desempenho sensível ao volume de dados transferido. Assim, mesmo quando o número de núcleos cresce, parte do ganho potencial pode ser limitada pela capacidade de abastecer a CPU com dados em tempo adequado \cite{hennessy2017,stallings2015}.
+
+O PIM altera essa organização ao aproximar o processamento da memória. Em termos conceituais, isso implica adicionar unidades lógicas dentro da memória ou em sua vizinhança imediata, alterar o caminho tradicional dos dados e introduzir mecanismos de coordenação entre host e memória ativa. Em soluções como UPMEM, a lógica de processamento é acoplada a regiões da DRAM de modo programável, enquanto propostas como HBM-PIM exploram a proximidade física entre memória de alta largura de banda e unidades computacionais especializadas \cite{gomez2022,hyun2024,kim2021}. Em ambos os casos, a premissa é a mesma: reduzir a dependência do tráfego externo para cargas em que o custo dominante é movimentar dados.
+
+No simulador deste trabalho, essas diferenças foram modeladas de forma analítica. Para a arquitetura CPU + RAM, o tempo por elemento combina três transferências de barramento (leitura de A, leitura de B e escrita de C) com a soma executada na CPU. Para o PIM, a operação é tratada como local ao lado da memória, com um overhead fixo de despacho e um custo de soma por elemento. O número de núcleos afeta apenas o lado tradicional, o paralelismo do barramento fortalece apenas a arquitetura convencional e o número de unidades PIM fortalece apenas o lado PIM. Essa separação foi escolhida para facilitar a interpretação dos cenários e responder de forma direta em que condições o PIM continua vantajoso.
+
+\section{Resultados e Discussão}
+
+\subsection{Construção da intuição}
+
+A Figura~\ref{fig:tempo_base} apresenta o comportamento do tempo total no cenário-base, comparando CPU + RAM com PIM1, PIM2 e PIM4. A curva tradicional cresce mais rapidamente porque cada elemento exige três transferências externas além da operação aritmética. Já no PIM, o tráfego externo durante o cálculo é eliminado no modelo, restando apenas o overhead fixo inicial e o custo local da soma.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{figuras/fig_artigo_06_tempo_vs_n_cenario_base.png}
+    \caption{Tempo total estimado no cenário-base para CPU + RAM, PIM1, PIM2 e PIM4.}
+    \label{fig:tempo_base}
+\end{figure}
+
+A Figura~\ref{fig:evolucao_speedup_n} reforça essa leitura ao mostrar a evolução do \textit{speedup} do PIM1 conforme o tamanho do vetor aumenta. Em cenários favoráveis ao PIM, o ganho cresce rapidamente e se estabiliza próximo ao valor assintótico do modelo. Em cenários intermediários, o ganho permanece relevante, mas menor. Já no caso difícil, com CPU8 e barramento 8, o \textit{speedup} converge para a região de empate.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{figuras/fig_artigo_07_evolucao_speedup_pim1_conforme_n.png}
+    \caption{Evolução do \textit{speedup} do PIM1 conforme o tamanho do vetor aumenta.}
+    \label{fig:evolucao_speedup_n}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Cenário difícil e escalabilidade do PIM}
+
+Quando o barramento tradicional recebe mais paralelismo, o PIM1 deixa de ser sempre dominante. Isso aparece claramente na Figura~\ref{fig:pim_multiplas_unidades_cenario_dificil}, que acompanha o cenário com barramento 8 e compara PIM1, PIM2 e PIM4. O PIM1 tende ao empate ou à perda em alguns casos, mas o aumento do paralelismo do próprio PIM recupera vantagem de forma consistente.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{figuras/fig_artigo_08_comparacao_pim1_pim2_pim4_cenario_dificil.png}
+    \caption{Comparação entre PIM1, PIM2 e PIM4 no cenário difícil, ao longo de $N$.}
+    \label{fig:pim_multiplas_unidades_cenario_dificil}
+\end{figure}
+
+A Figura~\ref{fig:barras_maior_n_dificil} oferece a mesma comparação no maior tamanho de entrada, em formato de barras. O gráfico ajuda a visualizar que o PIM não é uma solução mágica: em cenários favoráveis à arquitetura tradicional, sua vantagem depende de quão forte também é o paralelismo do subsistema PIM.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{figuras/fig_artigo_09_barras_tempo_maior_n_cenario_dificil.png}
+    \caption{Comparação direta no maior tamanho de entrada para o cenário difícil.}
+    \label{fig:barras_maior_n_dificil}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Visão global dos cenários}
+
+A Figura~\ref{fig:heatmap_speedup} resume o \textit{speedup} do PIM1 no maior tamanho de entrada. O padrão geral é claro: em barramentos 1, 2 e 4, o PIM1 vence com ampla margem em todos os números de núcleos. O único grupo realmente crítico é o barramento 8, no qual a CPU tradicional se torna suficientemente forte para reduzir ou eliminar a vantagem do PIM1.
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figuras/fig_artigo_01_heatmap_speedup_pim1_maior_n.png}
+    \caption{Heatmap do \textit{speedup} do PIM1 no maior tamanho de entrada.}
+    \label{fig:heatmap_speedup}
+\end{figure*}
+
+A Figura~\ref{fig:heatmap_vitorias} complementa essa leitura ao mostrar o número de vitórias do PIM1 ao longo dos seis tamanhos de entrada avaliados. Os cenários com barramento 8 são novamente os únicos em que o PIM1 deixa de vencer sistematicamente.
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figuras/fig_artigo_02_heatmap_vitorias_pim1.png}
+    \caption{Quantidade de vitórias do PIM1 ao longo dos tamanhos de entrada avaliados.}
+    \label{fig:heatmap_vitorias}
+\end{figure*}
+
+A Figura~\ref{fig:efeito_nucleos} destaca o efeito do número de núcleos da CPU no \textit{speedup} do PIM1. O aumento de núcleos diminui a vantagem relativa do PIM, mas esse efeito é muito mais perceptível quando a arquitetura tradicional também conta com maior paralelismo de memória. Esse comportamento reforça a ideia de que o gargalo de memória não desaparece apenas com mais núcleos; ele precisa ser acompanhado por capacidade correspondente de movimentação de dados.
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figuras/fig_artigo_03_speedup_pim1_por_nucleos_e_barramento.png}
+    \caption{Efeito do número de núcleos da CPU no \textit{speedup} do PIM1.}
+    \label{fig:efeito_nucleos}
+\end{figure*}
+
+A Figura~\ref{fig:fronteira_bus8} isola a fronteira mais difícil para o PIM1, acompanhando o barramento 8 ao longo dos tamanhos de entrada. Nessa região, o resultado deixa de ser ``PIM sempre vence'' e passa a depender da relação entre paralelismo da CPU, intensidade de tráfego e número de unidades PIM disponíveis. Essa é uma conclusão importante para o trabalho, pois aproxima a análise de um cenário mais realista de compromisso entre arquitetura tradicional e arquitetura em memória.
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figuras/fig_artigo_04_fronteira_pim1_bus8_ao_longo_de_n.png}
+    \caption{Fronteira de competitividade do PIM1 no barramento 8, ao longo de $N$.}
+    \label{fig:fronteira_bus8}
+\end{figure*}
+
+Por fim, a Figura~\ref{fig:impacto_unidades_pim} resume o efeito de ampliar as unidades do próprio PIM justamente no barramento 8. Os resultados mostram que PIM2 e PIM4 recuperam vantagem em todos os cenários avaliados, inclusive quando a arquitetura tradicional recebe 8, 16 ou 32 núcleos. Isso sugere que, em um projeto arquitetural real, a discussão mais adequada não é simplesmente ``PIM versus CPU'', mas sim qual combinação de paralelismo em memória é necessária para manter o benefício do PIM em plataformas mais robustas.
+
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figuras/fig_artigo_05_impacto_pim1_pim2_pim4_no_barramento_8.png}
+    \caption{Impacto de ampliar as unidades PIM no barramento 8.}
+    \label{fig:impacto_unidades_pim}
+\end{figure*}
+
+\begin{table*}[htbp]
+\caption{Síntese de cenários representativos no maior tamanho de entrada}
+\label{tab:cenarios}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Cenário & Núcleos & Barramento & Configuração PIM & Vitórias do PIM & \textit{Speedup} em $N=10^8$ & Interpretação \\
+\midrule
+CPU1\_Bus1\_PIM1 & 1 & 1 & PIM1 & 6/6 & 7,75 & Cenário amplamente favorável ao PIM \\
+CPU4\_Bus4\_PIM1 & 4 & 4 & PIM1 & 6/6 & 1,94 & PIM ainda dominante, porém com margem menor \\
+CPU4\_Bus8\_PIM1 & 4 & 8 & PIM1 & 0/6 & 1,00 & Região de empate entre PIM1 e arquitetura tradicional \\
+CPU8\_Bus8\_PIM1 & 8 & 8 & PIM1 & 1/6 & 0,97 & CPU tradicional passa à frente nos casos maiores \\
+CPU8\_Bus8\_PIM2 & 8 & 8 & PIM2 & 6/6 & 1,94 & Paralelismo interno do PIM recupera vantagem \\
+CPU8\_Bus8\_PIM4 & 8 & 8 & PIM4 & 6/6 & 3,88 & Ganho do PIM volta a ser expressivo \\
+\bottomrule
+\end{tabular}
+\vspace{1mm}}
+\end{table*}
+
+Além do desempenho, o simulador também estima consumo energético relativo. Contudo, como o modelo atual faz a energia depender principalmente do custo por elemento e muito pouco da variação de núcleos, barramentos e unidades PIM, a redução percentual de energia permaneceu praticamente constante entre os cenários. Por esse motivo, a análise energética foi mantida como evidência secundária: ela reforça a eficiência do PIM no modelo, mas não é a melhor métrica para diferenciar os cenários comparados.
+
+Os resultados atendem ao objetivo do trabalho porque mostram duas conclusões complementares. Primeiro, o PIM é altamente vantajoso quando a movimentação de dados é o gargalo dominante. Segundo, sua vantagem não é absoluta: quando a arquitetura tradicional recebe barramento mais forte e mais núcleos, a margem do PIM diminui. Mesmo assim, o estudo mostra que o aumento do paralelismo interno do próprio PIM é suficiente para restaurar a vantagem em cenários difíceis.
+
+\section{Conclusão}
+
+O trabalho mostrou, de forma teórica e prática, que o Processamento em Memória é uma alternativa relevante para mitigar o gargalo de memória em aplicações intensivas em dados. A revisão bibliográfica situou o PIM no contexto da \textit{memory wall}, a análise arquitetural discutiu como ele altera o fluxo tradicional de dados e o simulador em C++17 permitiu observar como desempenho e competitividade variam sob diferentes combinações de núcleos, barramento e unidades PIM.
+
+Mesmo com um modelo simplificado, os resultados foram suficientes para evidenciar o princípio central do PIM: reduzir a movimentação de dados pode trazer ganhos expressivos de desempenho e, em termos analíticos, também de eficiência energética. Ao mesmo tempo, os cenários mais fortes de CPU mostraram que a vantagem do PIM depende do contexto arquitetural e do paralelismo disponível no próprio subsistema de memória. Assim, o estudo alcança o objetivo proposto pelo projeto ao unir fundamentação teórica, comparação com arquitetura clássica e demonstração prática de um tópico avançado da Arquitetura de Computadores.
+
+\bibliographystyle{IEEEtran}
+\bibliography{referencias}
+
+\end{document}

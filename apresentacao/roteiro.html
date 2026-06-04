@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roteiro em Dupla - Trabalho PIM</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f2eadf;
+      --paper: rgba(255, 252, 247, 0.84);
+      --paper-strong: rgba(255, 250, 243, 0.94);
+      --ink: #16242c;
+      --muted: #55656c;
+      --line: rgba(22, 36, 44, 0.10);
+      --teal: #1f6e68;
+      --rust: #b76335;
+      --gold: #e3bd73;
+      --shadow: 0 24px 60px rgba(22, 36, 44, 0.10);
+      --radius: 26px;
+      --radius-sm: 18px;
+      --max: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Manrope", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(227, 189, 115, 0.32), transparent 24%),
+        radial-gradient(circle at top right, rgba(31, 110, 104, 0.14), transparent 22%),
+        linear-gradient(180deg, #f8f3ea 0%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-family: "Fraunces", serif;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    p {
+      margin: 0;
+      line-height: 1.72;
+      color: #21333b;
+    }
+
+    .page {
+      width: min(calc(100% - 28px), var(--max));
+      margin: 0 auto;
+      padding: 28px 0 84px;
+    }
+
+    .hero,
+    .section,
+    .script-card,
+    .support-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 32px 26px 28px;
+      background:
+        radial-gradient(circle at 82% 18%, rgba(183, 99, 53, 0.16), transparent 24%),
+        radial-gradient(circle at 10% 88%, rgba(31, 110, 104, 0.12), transparent 24%),
+        linear-gradient(160deg, rgba(255, 252, 247, 0.96), rgba(250, 242, 231, 0.86));
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(31, 110, 104, 0.10);
+      color: var(--teal);
+      font-weight: 800;
+      font-size: 0.84rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin-top: 18px;
+      font-size: clamp(2.2rem, 6vw, 4.6rem);
+      max-width: 11ch;
+    }
+
+    .hero p {
+      margin-top: 16px;
+      max-width: 66ch;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    .hero-grid,
+    .section-grid,
+    .support-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .hero-grid {
+      margin-top: 22px;
+      grid-template-columns: 1.05fr 0.95fr;
+    }
+
+    .hero-panel,
+    .support-card,
+    .script-card {
+      padding: 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--paper-strong);
+    }
+
+    .chip-row,
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .chip,
+    .meta-pill {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(22, 36, 44, 0.06);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .floating-nav {
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      margin-top: 18px;
+      padding: 10px;
+      border-radius: 999px;
+      background: rgba(255, 250, 243, 0.82);
+      border: 1px solid rgba(22, 36, 44, 0.10);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 24px rgba(22, 36, 44, 0.08);
+      overflow-x: auto;
+    }
+
+    .nav-row {
+      display: flex;
+      gap: 10px;
+      min-width: max-content;
+    }
+
+    .nav-row a {
+      text-decoration: none;
+      color: var(--ink);
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(22, 36, 44, 0.05);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .section {
+      padding: 24px 20px;
+    }
+
+    .section-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-index {
+      flex: 0 0 auto;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, rgba(31, 110, 104, 0.14), rgba(31, 110, 104, 0.06));
+      color: var(--teal);
+      font-weight: 900;
+      font-size: 1.08rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.55rem, 4vw, 2.4rem);
+    }
+
+    .section-subtitle {
+      margin-top: 8px;
+      color: var(--muted);
+    }
+
+    .meta-row {
+      margin-top: 14px;
+    }
+
+    .section-grid {
+      margin-top: 16px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .script-card h3,
+    .support-card h3,
+    .hero-panel h3 {
+      margin-bottom: 12px;
+      font-size: 1.15rem;
+    }
+
+    .script-card p + p,
+    .support-card p + p {
+      margin-top: 12px;
+    }
+
+    .speaker-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(183, 99, 53, 0.10);
+      color: var(--rust);
+      font-weight: 800;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .support-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 18px;
+    }
+
+    .bullet-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 18px;
+      line-height: 1.65;
+      color: #21333b;
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.72em;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      transform: translateY(-50%);
+      background: var(--rust);
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    @media (min-width: 780px) {
+      .page {
+        width: min(calc(100% - 48px), var(--max));
+        padding-top: 36px;
+      }
+
+      .hero {
+        padding: 38px 34px 32px;
+      }
+
+      .section {
+        padding: 28px 26px;
+      }
+    }
+
+    @media (max-width: 1000px) {
+      .hero-grid,
+      .section-grid,
+      .support-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero" id="topo">
+      <span class="eyebrow">Roteiro Completo em Dupla</span>
+      <h1>Texto de fala alinhado com o novo deck técnico.</h1>
+      <p>
+        Este roteiro acompanha o novo <code>slides.html</code> da mesma pasta. A divisão foi reorganizada para deixar os
+        <strong>quatro primeiros slides</strong> com o primeiro apresentador e a <strong>parte final mais técnica</strong>
+        com o segundo apresentador.
+      </p>
+
+      <div class="chip-row">
+        <span class="chip">Duração sugerida: 10 a 13 minutos</span>
+        <span class="chip">Parte 2 mais técnica</span>
+        <span class="chip">Fiel ao simulador real</span>
+      </div>
+
+      <div class="hero-grid">
+        <article class="hero-panel">
+          <h3>Divisão da fala</h3>
+          <ul class="bullet-list">
+            <li><strong>Apresentador 1:</strong> slides 1 a 4, cobrindo problema, conceito, recorte e metodologia.</li>
+            <li><strong>Apresentador 2:</strong> slides 5 a 12, cobrindo modelo, código, parâmetros, gráficos e conclusão.</li>
+            <li><strong>Handoff principal:</strong> no slide 4, quando a apresentação entra na construção técnica.</li>
+          </ul>
+        </article>
+
+        <article class="hero-panel">
+          <h3>Como falar melhor com o slide</h3>
+          <ul class="bullet-list">
+            <li>Façam referências visuais ao slide: “nesse bloco da esquerda”, “nessa tabela”, “nesse gráfico”.</li>
+            <li>Evitem ler o texto exatamente como está; usem o roteiro como guia de fala natural.</li>
+            <li>Se quiserem, depois podemos trocar <code>Apresentador 1</code> e <code>Apresentador 2</code> pelos nomes de vocês.</li>
+          </ul>
+        </article>
+      </div>
+    </header>
+
+    <nav class="floating-nav" aria-label="Navegação do roteiro">
+      <div class="nav-row">
+        <a href="#slide1">Slide 1</a>
+        <a href="#slide2">Slide 2</a>
+        <a href="#slide3">Slide 3</a>
+        <a href="#slide4">Slide 4</a>
+        <a href="#slide5">Slide 5</a>
+        <a href="#slide6">Slide 6</a>
+        <a href="#slide7">Slide 7</a>
+        <a href="#slide8">Slide 8</a>
+        <a href="#slide9">Slide 9</a>
+        <a href="#slide10">Slide 10</a>
+        <a href="#slide11">Slide 11</a>
+        <a href="#slide12">Slide 12</a>
+        <a href="#apoio">Perguntas</a>
+      </div>
+    </nav>
+
+    <main class="stack">
+      <section class="section" id="slide1">
+        <div class="section-top">
+          <div class="section-index">01</div>
+          <div>
+            <h2 class="section-title">Abertura</h2>
+            <p class="section-subtitle">Objetivo: apresentar o tema e preparar a banca para uma análise em duas partes.</p>
+            <div class="meta-row">
+              <span class="meta-pill">Quem fala: Apresentador 1</span>
+              <span class="meta-pill">Tempo sugerido: 1 minuto</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <article class="script-card">
+            <div class="speaker-label">Apresentador 1</div>
+            <p>
+              Boa tarde. Nosso trabalho é uma análise e estudo de caso sobre <strong>Processing-in-Memory</strong>, ou
+              <strong>PIM</strong>, dentro da área de Arquitetura de Computadores. Logo nesse grande quadro da esquerda já
+              aparece o tema central da apresentação, e a ideia por trás dele é entender como aproximar a computação da
+              memória principal pode reduzir a movimentação de dados entre DRAM e CPU.
+            </p>
+            <p>
+              No lado direito do slide a gente organizou a apresentação em duas partes. Primeiro vamos contextualizar o
+              problema, explicar o conceito de PIM, mostrar o recorte e a metodologia. Depois entramos na parte mais
+              técnica, com o simulador em C++17, as fórmulas implementadas e os resultados da grade completa de testes.
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>Como soar natural aqui</h3>
+            <p>
+              Uma boa virada é: “Então, antes de entrar em código e resultado, o primeiro passo é entender por que esse
+              tema faz sentido do ponto de vista arquitetural.”
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="slide2">
+        <div class="section-top">
+          <div class="section-index">02</div>
+          <div>
+            <h2 class="section-title">Problema Arquitetural</h2>
+            <p class="section-subtitle">Objetivo: mostrar que o custo da movimentação de dados justifica o estudo.</p>
+            <div class="meta-row">
+              <span class="meta-pill">Quem fala: Apresentador 1</span>
+              <span class="meta-pill">Tempo sugerido: 1 minuto</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <article class="script-card">
+            <div class="speaker-label">Apresentador 1</div>
+            <p>
+              Nesse slide, o quadro da esquerda resume o problema arquitetural. O ponto central é a chamada
+              <em>memory wall</em>. Em muitas aplicações intensivas em dados, a CPU não está limitada apenas pela
+              operação aritmética. O sistema também precisa gastar tempo e energia para buscar os dados na memória
+              principal, processá-los e depois gravar o resultado de volta.
+            </p>
+            <p>
+              No quadro da direita a gente colocou esse fluxo de uma forma mais concreta. No caso da soma vetorial, que
+              foi a carga escolhida para o nosso estudo, cada elemento exige leitura de dois operandos, a soma
+              propriamente dita e a escrita do resultado. Mesmo sendo uma operação simples, ela deixa muito evidente como
+              a movimentação de dados pode virar o custo dominante do sistema.
+            </p>
+            <p>
+              Então a pergunta técnica que nasce daqui é direta: se o maior custo estiver justamente nesse trânsito entre
+              CPU e memória, será que aproximar a computação da própria memória pode ser mais vantajoso?
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>Como apontar o slide</h3>
+            <p>
+              Vale a pena literalmente apontar para o bloco da direita e dizer algo como: “Esse pequeno esquema já mostra
+              que a soma é barata; o que pesa mesmo é o caminho até os dados e a volta do resultado.”
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="slide3">
+        <div class="section-top">
+          <div class="section-index">03</div>
+          <div>
+            <h2 class="section-title">Conceito e Recorte</h2>
+            <p class="section-subtitle">Objetivo: explicar o que é PIM e como o tema foi delimitado.</p>
+            <div class="meta-row">
+              <span class="meta-pill">Quem fala: Apresentador 1</span>
+              <span class="meta-pill">Tempo sugerido: 1 minuto e 10 segundos</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <article class="script-card">
+            <div class="speaker-label">Apresentador 1</div>
+            <p>
+              Esse slide ajuda bastante porque ele mostra a comparação visual entre os dois lados. No painel da esquerda,
+              a gente explica que o <strong>Processing-in-Memory</strong> desloca parte do processamento para dentro da
+              memória ou para uma região muito próxima dela. A ideia não é substituir a CPU em tudo, mas reduzir a
+              dependência do tráfego externo quando a carga está fortemente limitada por acesso a dados.
+            </p>
+            <p>
+              Ainda nesse lado esquerdo, os dois quadros menores mostram exatamente esse contraste: no modelo tradicional
+              os dados viajam até a CPU, enquanto no modelo com PIM parte da operação acontece ao lado da DRAM.
+            </p>
+            <p>
+              Já no quadro da direita está o nosso recorte. Para manter o trabalho executável e coerente com a disciplina,
+              nós escolhemos PIM aplicado à DRAM, carga principal de soma vetorial e parte prática construída como um
+              simulador analítico, e não como uma simulação física detalhada de hardware comercial. As referências como
+              UPMEM e HBM-PIM entraram como base conceitual.
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>Transição mais natural</h3>
+            <p>
+              Uma forma mais oral de fechar esse slide é: “Então, a gente não quis reproduzir um produto real, e sim
+              testar com clareza quando essa ideia arquitetural começa a trazer vantagem.”
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="slide4">
+        <div class="section-top">
+          <div class="section-index">04</div>
+          <div>
+            <h2 class="section-title">Metodologia e Handoff</h2>
+            <p class="section-subtitle">Objetivo: fechar a parte conceitual e entregar a fala para a parte técnica.</p>
+            <div class="meta-row">
+              <span class="meta-pill">Quem fala: Apresentador 1</span>
+              <span class="meta-pill">Tempo sugerido: 1 minuto e 15 segundos</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <article class="script-card">
+            <div class="speaker-label">Apresentador 1</div>
+            <p>
+              Aqui o slide já funciona quase como um mapa da execução do trabalho. No quadro da esquerda estão as três
+              frentes da metodologia. Primeiro, a revisão bibliográfica sobre memory wall, limitações do modelo de von
+              Neumann e fundamentos do PIM. Segundo, uma análise arquitetural comparando o fluxo CPU + RAM com o fluxo em
+              que parte da computação acontece ao lado da memória.
+            </p>
+            <p>
+              A terceira frente foi a parte prática, com um simulador em C++17 executado no Google Colab. Já no quadro da
+              direita aparece a matriz experimental: tamanho do vetor, número de núcleos da CPU, paralelismo do barramento
+              e número de unidades PIM. As métricas principais foram latência total, volume de dados transferidos, speedup
+              do PIM e redução relativa de energia.
+            </p>
+            <p>
+              Então, com esse desenho metodológico claro, a partir de agora a apresentação entra na construção técnica do
+              simulador e na leitura dos resultados. Eu passo a fala para a segunda parte.
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>Handoff mais fluido</h3>
+            <p>
+              Uma passagem boa é: “Agora que o problema, o recorte e a metodologia estão claros, a gente pode olhar como
+              isso virou modelo, código e resultado.”
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="slide5">
+        <div class="section-top">
+          <div class="section-index">05</div>
+          <div>
+            <h2 class="section-title">Modelo Analítico</h2>
+            <p class="section-subtitle">Objetivo: explicar a lógica exata que o simulador implementa.</p>
+            <div class="meta-row">
+              <span class="meta-pill">Quem fala: Apresentador 2</span>
+              <span class="meta-pill">Tempo sugerido: 1 minuto e 20 segundos</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <article class="script-card">
+            <div class="speaker-label">Apresentador 2</div>
+            <p>
+              Entrando na parte mais técnica, esse slide mostra a base do modelo analítico. No topo, a frase principal já
+              resume a lógica: o simulador separa o custo do lado tradicional e o custo do lado PIM. E nos dois quadros
+              centrais a gente vê isso de forma mais concreta.
+            </p>
+            <p>
+              No quadro da esquerda está o modelo CPU + RAM. O tempo total é composto por transferência, computação na CPU
+              e overhead paralelo. Então, quando aumentamos o barramento, a transferência melhora; quando aumentamos os
+              núcleos, a parte de computação melhora.
+            </p>
+            <p>
+              No quadro da direita está o modelo PIM. A operação é tratada como local à memória, então o tempo total vira
+              basicamente o overhead do comando mais o custo da soma dividido pelo número de unidades PIM. E nesse modelo
+              simplificado, o tráfego externo durante o cálculo PIM é considerado zero.
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>Como soar mais técnico e natural</h3>
+            <p>
+              Um bom fechamento aqui é: “Esse modelo não tenta reproduzir física de hardware; ele tenta isolar as variáveis
+              arquiteturais que mais interessam para a comparação.”
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="slide6">
+        <div class="section-top">
+          <div class="section-index">06</div>
+          <div>
+            <h2 class="section-title">Código em C++17</h2>
+            <p class="section-subtitle">Objetivo: mostrar que a implementação foi organizada e diretamente ligada ao modelo.</p>
+            <div class="meta-row">
+              <span class="meta-pill">Quem fala: Apresentador 2</span>
+              <span class="meta-pill">Tempo sugerido: 1 minuto e 10 segundos</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <article class="script-card">
+            <div class="speaker-label">Apresentador 2</div>
+            <p>
+              Esse é um slide muito bom para apontar visualmente. No quadro de código da esquerda a gente mostra a
+              estrutura de cenário, que é onde ficam os parâmetros essenciais do hardware simulado, como número de núcleos,
+              barramento, unidades PIM e latências básicas.
+            </p>
+            <p>
+              No quadro da direita está o fluxo do programa principal. É ali que a configuração é carregada, as
+              comparações são executadas, os resumos por cenário são gerados e os CSVs finais são escritos.
+            </p>
+            <p>
+              E na faixa inferior do slide a gente resume a organização do projeto: quais arquivos definem os parâmetros,
+              quais implementam as fórmulas e quais geram a saída. Isso foi importante porque o código não ficou só
+              demonstrativo; ele foi estruturado para produzir dados suficientes para análise e para a geração das figuras.
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>Como conduzir esse slide</h3>
+            <p>
+              Uma fala mais natural aqui é: “Esse slide mostra que o simulador não ficou improvisado; ele foi organizado
+              para transformar o modelo em dados realmente analisáveis.”
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="slide7">
+        <div class="section-top">
+          <div class="section-index">07</div>
+          <div>
+            <h2 class="section-title">Parâmetros e Grade de Testes</h2>
+            <p class="section-subtitle">Objetivo: deixar o experimento transparente e quantitativo.</p>
+            <div class="meta-row">
+              <span class="meta-pill">Quem fala: Apresentador 2</span>
+              <span class="meta-pill">Tempo sugerido: 1 minuto</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <article class="script-card">
+            <div class="speaker-label">Apresentador 2</div>
+            <p>
+              Nesse slide, o quadro da esquerda concentra os parâmetros centrais realmente usados no simulador. Ali estão
+              a latência de transferência no barramento, a latência da soma na CPU, a latência da soma em PIM, os custos
+              energéticos básicos e o overhead do comando PIM.
+            </p>
+            <p>
+              No quadro da direita aparece como a grade é gerada. A CPU foi testada com 1, 2, 4, 8, 16 e 32 núcleos; o
+              barramento com paralelismo 1, 2, 4 e 8; e o subsistema PIM com 1, 2 e 4 unidades.
+            </p>
+            <p>
+              E logo abaixo desse código de geração a gente vê o tamanho real do experimento: 72 cenários e 432
+              comparações. Isso é importante porque mostra que a conclusão não veio de um caso isolado, e sim de uma
+              grade sistemática de testes.
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>Como deixar mais vivo</h3>
+            <p>
+              Uma boa fala aqui é: “Esse slide praticamente mostra a engenharia do experimento: à esquerda os números, à
+              direita a geração dos cenários e, abaixo, o tamanho final da grade.”
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="slide8">
+        <div class="section-top">
+          <div class="section-index">08</div>
+          <div>
+            <h2 class="section-title">Resultados no Cenário-Base</h2>
+            <p class="section-subtitle">Objetivo: mostrar onde a vantagem do PIM aparece com mais clareza.</p>
+            <div class="meta-row">
+              <span class="meta-pill">Quem fala: Apresentador 2</span>
+              <span class="meta-pill">Tempo sugerido: 1 minuto e 10 segundos</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <article class="script-card">
+            <div class="speaker-label">Apresentador 2</div>
+            <p>
+              Agora começando a parte de resultados, esse slide fica bem mais claro se a gente acompanha o gráfico grande
+              da esquerda. Nesse quadro da esquerda dá para ver que, no cenário-base, a curva de CPU + RAM cresce mais
+              rápido porque cada elemento da soma vetorial acumula três transferências externas além da soma em si.
+            </p>
+            <p>
+              Já no lado direito, os quatro cartões numéricos ajudam a resumir essa leitura. O speedup do
+              <code>PIM1</code> chega a cerca de <strong>7,75 vezes</strong> no maior tamanho de entrada do cenário mais
+              favorável, e mesmo num caso menos extremo, como <code>CPU4_Bus4_PIM1</code>, o ganho ainda aparece com cerca
+              de <strong>1,94 vez</strong>.
+            </p>
+            <p>
+              O cartão de energia também mostra uma redução relativa alta, perto de 95%, mas aqui é importante falar com
+              honestidade: no nosso trabalho essa métrica ficou como evidência secundária, porque a modelagem energética
+              é menos sensível entre cenários do que a modelagem de tempo e speedup.
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>Como narrar esse slide</h3>
+            <p>
+              Uma fala natural aqui é: “Esse primeiro gráfico constrói a intuição. A partir dele a gente percebe por que o
+              PIM tende a ganhar quando o custo dominante é movimentação de dados.”
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="slide9">
+        <div class="section-top">
+          <div class="section-index">09</div>
+          <div>
+            <h2 class="section-title">Visão Global dos Cenários</h2>
+            <p class="section-subtitle">Objetivo: apresentar o heatmap e os cenários representativos do maior N.</p>
+            <div class="meta-row">
+              <span class="meta-pill">Quem fala: Apresentador 2</span>
+              <span class="meta-pill">Tempo sugerido: 1 minuto e 10 segundos</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <article class="script-card">
+            <div class="speaker-label">Apresentador 2</div>
+            <p>
+              Nesse slide, o elemento principal é o heatmap da esquerda. É nele que a gente enxerga a visão global do
+              estudo. No maior tamanho de entrada, o <code>PIM1</code> continua com ampla vantagem nos barramentos 1, 2 e
+              4, e o grupo realmente crítico aparece quando o barramento tradicional chega a 8.
+            </p>
+            <p>
+              A tabela da direita ajuda a aterrissar esse mapa em cenários concretos. Em
+              <code>CPU1_Bus1_PIM1</code>, por exemplo, o PIM vence em todos os tamanhos testados e chega a speedup de
+              7,75. Em <code>CPU4_Bus4_PIM1</code>, ele continua vencendo, mas com margem menor.
+            </p>
+            <p>
+              O ponto importante é que o próprio lado direito já antecipa a mudança de comportamento. Quando entramos nos
+              casos com barramento 8, a história muda, e isso prepara o próximo slide, que é a leitura mais crítica do
+              trabalho.
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>Transição mais apresentável</h3>
+            <p>
+              Uma virada boa aqui é: “Até aqui o PIM parece muito dominante. Mas a parte mais interessante começa quando a
+              memória tradicional também fica muito mais forte.”
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="slide10">
+        <div class="section-top">
+          <div class="section-index">10</div>
+          <div>
+            <h2 class="section-title">Efeito do Número de Núcleos</h2>
+            <p class="section-subtitle">Objetivo: mostrar por que aumentar CPU não resolve sozinho o problema.</p>
+            <div class="meta-row">
+              <span class="meta-pill">Quem fala: Apresentador 2</span>
+              <span class="meta-pill">Tempo sugerido: 1 minuto</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <article class="script-card">
+            <div class="speaker-label">Apresentador 2</div>
+            <p>
+              Nesse gráfico da esquerda a gente acompanha como a vantagem do PIM muda conforme aumentamos o número de
+              núcleos da CPU. O comportamento geral é bem importante: conforme a CPU fica mais forte, a vantagem relativa
+              do PIM diminui, porque a parte de computação do lado tradicional fica mais rápida.
+            </p>
+            <p>
+              Mas esse efeito não é uniforme. No quadro da direita a gente resume essa leitura: nos barramentos 1, 2 e 4,
+              o <code>PIM1</code> continua acima de 1 mesmo com CPUs mais fortes. O barramento 8 é novamente a região em
+              que o equilíbrio muda de forma mais sensível.
+            </p>
+            <p>
+              Então a leitura correta desse slide é que aumentar a CPU ajuda, mas não elimina sozinho o gargalo de
+              memória. A movimentação de dados continua sendo o componente que estrutura a comparação.
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>Como deixar mais natural</h3>
+            <p>
+              Uma fala boa aqui é: “Esse gráfico mostra que não basta pensar em mais CPU ou mais PIM isoladamente; o
+              comportamento depende de como os paralelismos interagem.”
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="slide11">
+        <div class="section-top">
+          <div class="section-index">11</div>
+          <div>
+            <h2 class="section-title">Cenário Difícil e Fronteira Crítica</h2>
+            <p class="section-subtitle">Objetivo: apresentar o resultado mais maduro e menos simplista do trabalho.</p>
+            <div class="meta-row">
+              <span class="meta-pill">Quem fala: Apresentador 2</span>
+              <span class="meta-pill">Tempo sugerido: 1 minuto e 20 segundos</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <article class="script-card">
+            <div class="speaker-label">Apresentador 2</div>
+            <p>
+              Na minha opinião, esse é o slide mais rico da parte experimental, porque ele não simplifica demais a
+              conclusão. No lado esquerdo está o resumo numérico do cenário difícil. Quando a arquitetura tradicional
+              recebe barramento 8, o <code>PIM1</code> deixa de ser dominante em todos os casos. Em
+              <code>CPU4_Bus8_PIM1</code>, por exemplo, a gente entra numa região de empate, e em
+              <code>CPU8_Bus8_PIM1</code> a CPU tradicional já passa à frente.
+            </p>
+            <p>
+              Do lado direito, os dois gráficos menores ajudam a enxergar isso visualmente. O gráfico superior mostra a
+              fronteira do barramento 8, e o inferior mostra que, quando aumentamos o paralelismo interno do próprio PIM,
+              a vantagem reaparece.
+            </p>
+            <p>
+              Então esse resultado é importante justamente porque mostra que o PIM não é uma solução mágica. O ganho dele
+              depende do contexto arquitetural. Mas o estudo também mostra que aumentar o paralelismo interno do próprio
+              PIM recupera a vantagem, como acontece com <code>PIM2</code> e <code>PIM4</code>.
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>Fechamento forte desse slide</h3>
+            <p>
+              Uma frase muito boa aqui é: “A conclusão mais madura não é que o PIM sempre vence, mas sim que o benefício
+              dele depende do equilíbrio entre CPU, barramento e paralelismo interno da memória ativa.”
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="slide12">
+        <div class="section-top">
+          <div class="section-index">12</div>
+          <div>
+            <h2 class="section-title">Conclusão Técnica</h2>
+            <p class="section-subtitle">Objetivo: fechar a fala com precisão e segurança.</p>
+            <div class="meta-row">
+              <span class="meta-pill">Quem fala: Apresentador 2</span>
+              <span class="meta-pill">Tempo sugerido: 1 minuto</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <article class="script-card">
+            <div class="speaker-label">Apresentador 2</div>
+            <p>
+              Para fechar, esse slide funciona quase como um resumo visual final. No lado esquerdo estão as principais
+              conclusões técnicas do estudo. O trabalho mostrou que o <strong>Processing-in-Memory</strong> é uma
+              alternativa arquitetural relevante para mitigar o gargalo de memória em aplicações intensivas em dados.
+            </p>
+            <p>
+              No lado direito, os três blocos de fechamento ajudam a organizar a mensagem final: existe uma base
+              conceitual forte, existe uma parte técnica concreta com simulador e resultados, e existe uma conclusão clara
+              sobre quando a vantagem do PIM aparece ou diminui.
+            </p>
+            <p>
+              Então, se eu fosse resumir tudo em uma frase, seria esta: <strong>reduzir movimentação de dados continua
+              sendo uma estratégia arquitetural muito forte, mas a vantagem do PIM depende do contexto e do paralelismo
+              disponível na própria memória</strong>. Obrigado.
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>Fechamento curto alternativo</h3>
+            <p>
+              Se o tempo apertar, fechem com: “Nosso principal resultado é que o PIM mantém grande vantagem quando a
+              memória é o gargalo dominante, mas a arquitetura tradicional pode se aproximar ou até vencer quando o
+              barramento fica muito forte.”
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="apoio">
+        <div class="section-top">
+          <div class="section-index">Q</div>
+          <div>
+            <h2 class="section-title">Respostas Curtas para Perguntas</h2>
+            <p class="section-subtitle">Objetivo: dar segurança na etapa final da apresentação.</p>
+          </div>
+        </div>
+
+        <div class="support-grid">
+          <article class="support-card">
+            <h3>Por que usar soma vetorial?</h3>
+            <p>
+              Porque é uma carga simples, didática e claramente limitada por movimentação de dados, o que ajuda a isolar
+              o efeito arquitetural que queríamos estudar.
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>Esse simulador representa hardware real?</h3>
+            <p>
+              Não por completo. Ele é um modelo analítico simplificado, criado para comparação conceitual entre CPU + RAM
+              e PIM em vários cenários de paralelismo.
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>O PIM sempre vence?</h3>
+            <p>
+              Não. O <code>PIM1</code> empata ou perde em alguns cenários com barramento 8. Mas quando aumentamos o
+              número de unidades PIM, a vantagem volta a aparecer de forma consistente.
+            </p>
+          </article>
+
+          <article class="support-card">
+            <h3>Qual é a principal conclusão?</h3>
+            <p>
+              A principal conclusão é que reduzir movimentação de dados pode trazer ganhos muito fortes, mas o resultado
+              depende do equilíbrio entre CPU, barramento e paralelismo do subsistema de memória.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <p class="footer-note">Roteiro preparado para uso junto com o novo deck técnico em <code>slides.html</code>.</p>
+  </div>
+</body>
+</html>

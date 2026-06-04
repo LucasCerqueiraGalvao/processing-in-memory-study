@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+
+# LaTeX outputs
+artigo/saida/
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+
+# Simulator outputs
+simulador/saida/
+simulador/*.exe
+simulador/*.obj
+
+# OS/editor noise
+Thumbs.db
+.DS_Store
